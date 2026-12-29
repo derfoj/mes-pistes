@@ -68,6 +68,8 @@ Les tests utilisent de faux modèles : ils vérifient l'app, pas la qualité du 
 
 ## Modèles et licences
 
+Le code de Mes Pistes est sous [licence MIT](LICENSE). Les modèles et la police gardent la leur.
+
 Les modèles ne sont pas dans ce dépôt, `installer.ps1` et Demucs les téléchargent chez leurs auteurs.
 
 - [Demucs](https://github.com/adefossez/demucs), code MIT.
