@@ -1,0 +1,17 @@
+# Sons, pistes séparées et exports : ils restent sur le PC
+app/projets/
+resultats/
+*.wav
+*.mp3
+*.mp4
+*.m4a
+*.flac
+*.ogg
+
+# Modèles et environnements Python : installer.ps1 les remet en place
+modeles/
+venv/
+venv-roformer/
+
+__pycache__/
+*.pyc

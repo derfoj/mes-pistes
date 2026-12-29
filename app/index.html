@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes Pistes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231436ff'/%3E%3Cpath d='M8 13v6M13 8v16M18 11v10M23 14v4' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Bricolage;src:url(/polices/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:block}
+:root{--bleu:#1436ff;--bleu-fonce:#0b25c9;--encre:#0c1424;--gris:#53607c;--voile:#eef1fb;--voile2:#dfe5f8;--choix:#e3e8ff;--rouge:#e0280c;--eteint:#c3cbe0}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:#fff;color:var(--encre);font:500 15px/1.4 Bricolage,sans-serif;display:grid;grid-template-columns:264px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+aside :focus-visible{outline-color:#fff}
+svg.i{width:20px;height:20px;flex:none;display:block}
+canvas{display:block;contain:size}
+.n{font-variant-numeric:tabular-nums}
+#perime{grid-column:1/-1;background:var(--rouge);color:#fff;padding:12px 24px;font-weight:650}
+
+/* bibliothèque */
+aside{background:var(--bleu);color:#fff;padding:24px 14px 14px;display:flex;flex-direction:column;min-height:0;grid-row:2}
+h1{font-weight:800;font-size:40px;line-height:.9;letter-spacing:-.045em;margin:0 10px 26px}
+#nouveau{background:#fff;color:var(--bleu);border-radius:12px;padding:13px 15px;font-weight:700;font-size:16px;display:flex;gap:9px;align-items:center;margin-bottom:16px;transition:transform .12s}
+#nouveau:hover{transform:translateY(-1px)}#nouveau:active{transform:none}
+#liste{list-style:none;padding:0;margin:0 -4px;overflow-y:auto;min-height:0;flex:1;scrollbar-color:#ffffff50 transparent;scrollbar-width:thin}
+#liste li{position:relative;border-radius:12px;margin:0 4px 3px}
+#liste li:hover{background:#ffffff18}#liste li.ici{background:#ffffff2b}
+.ouvrir{display:grid;grid-template-columns:44px minmax(0,1fr);gap:11px;align-items:center;text-align:left;width:100%;padding:8px 30px 8px 8px;border-radius:12px}
+.vign{width:44px;height:44px;border-radius:9px;background:#ffffff24;display:grid;place-items:center;overflow:hidden}
+.vign img{width:100%;height:100%;object-fit:cover;display:block}
+.ouvrir b{display:block;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ouvrir small{color:#d5dcff;font-size:13.5px}
+.jauge{height:4px;border-radius:4px;background:#ffffff40;margin-top:5px}.jauge i{display:block;height:100%;border-radius:4px;background:#fff;transition:width .4s}
+.oter{position:absolute;right:6px;top:50%;translate:0 -50%;height:28px;min-width:28px;border-radius:8px;font-weight:700;opacity:0}
+li:hover .oter,.oter:focus-visible,.oter.sur{opacity:1}.oter:hover{background:#ffffff2b}
+.oter.sur{background:#fff;color:var(--rouge);padding:0 10px}
+
+main{min-width:0;min-height:0;display:grid;grid-row:2}
+main>section{min-height:0;min-width:0}
+
+/* boutons */
+.b{background:var(--voile);border-radius:12px;padding:12px 17px;font-weight:700;display:inline-flex;gap:9px;align-items:center;justify-content:center;white-space:nowrap;transition:background .12s}
+.b:hover:not(:disabled){background:var(--voile2)}
+.b.p{background:var(--bleu);color:#fff}.b.p:hover:not(:disabled){background:var(--bleu-fonce)}
+.b.s{padding:8px 13px;border-radius:10px;font-size:14.5px}
+.b[aria-pressed=true]{background:var(--encre);color:#fff}
+.b.r{padding:0;width:42px;height:42px}
+.lien{color:var(--gris);font-weight:650;text-underline-offset:3px}.lien:hover{color:var(--encre);text-decoration:underline}
+
+/* accueil */
+#accueil{display:grid;grid-template-rows:minmax(0,1fr) auto;padding:30px 40px 34px;gap:26px;overflow:auto}
+#depot{position:relative;display:block;cursor:pointer;border-radius:26px;background:var(--voile);overflow:hidden;min-height:340px;transition:background .15s}
+#depot:hover{background:#e7ecfd}#depot.survol{background:var(--choix);box-shadow:inset 0 0 0 4px var(--bleu)}
+#depot input{position:absolute;inset:0;opacity:0;cursor:pointer}#depot:has(:focus-visible){outline:3px solid var(--bleu);outline-offset:3px}
+#deco{position:absolute;inset:0;width:100%;height:100%}
+.invite{position:absolute;left:40px;bottom:34px;right:40px;pointer-events:none}
+.invite strong{display:block;font-weight:800;font-size:clamp(40px,min(5.6vw,11.5vh),108px);line-height:.92;letter-spacing:-.055em;max-width:8em}
+.invite span{display:block;margin-top:16px;font-size:18px;color:var(--gris)}
+.modes{border:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.modes label{position:relative;border-radius:18px;padding:18px 20px 18px 56px;cursor:pointer;background:#fff;box-shadow:inset 0 0 0 2px var(--voile2);transition:box-shadow .12s}
+.modes label:hover{box-shadow:inset 0 0 0 2px var(--eteint)}
+.modes label:has(:checked){background:var(--bleu);color:#fff;box-shadow:none}
+.modes input{appearance:none;position:absolute;left:20px;top:20px;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--eteint);margin:0}
+.modes input:checked{box-shadow:inset 0 0 0 6px #fff;background:var(--bleu)}.modes label:has(:focus-visible){outline:3px solid var(--encre);outline-offset:2px}.modes input:focus-visible{outline:0}
+.modes b{display:block;font-weight:750;font-size:20px;letter-spacing:-.02em;line-height:1.2}
+.modes span{color:var(--gris)}.modes :checked~span{color:#dfe5ff}
+#messageAccueil{color:var(--rouge);font-weight:650}#messageAccueil:empty{display:none}
+
+/* attente */
+#attente{padding:40px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+#attente h2{font-weight:800;font-size:clamp(30px,3.4vw,58px);letter-spacing:-.045em;line-height:1;overflow-wrap:anywhere}
+#pourcent{font-weight:800;font-size:clamp(110px,min(20vw,38vh),340px);line-height:.78;letter-spacing:-.07em;color:var(--bleu);margin:0 0 36px -.04em}
+#attenteTexte{font-size:18px;color:var(--gris);margin:14px 0 20px;white-space:pre-wrap;max-width:70ch}
+#progres{appearance:none;width:100%;height:10px;border:0;border-radius:9px;background:var(--voile);overflow:hidden;margin-top:26px}
+#progres::-webkit-progress-bar{background:var(--voile)}#progres::-webkit-progress-value{background:var(--bleu);transition:width .5s}
+#progres:indeterminate{background:linear-gradient(90deg,var(--voile) 30%,var(--bleu) 50%,var(--voile) 70%) 0/300% 100%;animation:va 1.3s linear infinite}#progres:indeterminate::-webkit-progress-bar{background:none}
+@keyframes va{from{background-position:100% 0}to{background-position:0 0}}
+
+/* lecteur */
+#lecteur{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:0 32px}
+header{display:flex;align-items:center;gap:26px;padding:22px 0 14px;min-width:0}
+header h2{font-weight:800;font-size:clamp(28px,3vw,54px);line-height:1.05;letter-spacing:-.05em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;padding-bottom:.06em}
+#infos{color:var(--gris);line-height:1.35;white-space:pre-line;flex:none}
+#nettoyer{flex:none}#vues{margin-left:auto;display:flex;gap:20px;flex:none}
+#vues button{font-weight:650;color:var(--gris);padding:4px 0;border-bottom:3px solid transparent}#vues button:hover{color:var(--encre)}
+#vues [aria-pressed=true]{color:var(--bleu);border-color:var(--bleu)}
+#table{--rang:182px;position:relative;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overflow-x:hidden}
+.regle{display:grid;grid-template-columns:var(--rang) minmax(0,1fr);height:44px;flex:none;align-items:center;position:sticky;top:0;background:#fff;z-index:1}
+.regle div{display:flex;gap:4px}.regle .b{width:32px;height:30px;padding:0;border-radius:9px;font-size:20px;line-height:1}.b.r{font-size:22px;line-height:1}
+.regle canvas{width:100%;height:44px;cursor:text}
+#pistes{flex:1;display:flex;flex-direction:column;min-height:0}
+.piste{flex:1 0 58px;min-height:58px;max-height:240px;display:grid;grid-template-columns:var(--rang) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center}
+#table.seule .piste{max-height:none}
+.piste canvas{width:100%;height:100%;cursor:text;touch-action:none}
+.nomp{font-weight:750;font-size:22px;letter-spacing:-.025em;line-height:1.1}
+.piste.muet .nomp{color:#7c879f}
+.piste .l{display:flex;gap:4px;align-items:center;margin-top:5px;margin-left:-7px}
+.piste .l button{font-weight:650;font-size:14px;color:var(--gris);padding:2px 7px;border-radius:7px}.piste .l button:hover{background:var(--voile)}
+.piste .l [data-c=muet][aria-pressed=true]{background:var(--rouge);color:#fff}.piste .l [data-c=solo][aria-pressed=true]{background:var(--bleu);color:#fff}
+input[type=range]{appearance:none;background:none;height:20px;width:64px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(var(--encre) 0 0) 0/var(--v,67%) 100% no-repeat var(--voile2)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--encre)}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--voile2)}input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--encre)}input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;background:var(--encre)}
+.vide .l,.seule .l>button{display:none}.vide .nomp{color:#7c879f}.vide .nomp::after{content:"Rien trouvé";display:block;font-size:14px;font-weight:500;letter-spacing:0;color:var(--gris)}
+
+#coupes{padding:14px 0 4px;border-top:2px solid var(--voile);margin-top:8px}
+.titre{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.titre h3{font-weight:750;font-size:22px;letter-spacing:-.025em;margin-right:10px}
+.titre .lien{margin-left:auto}.titre .lien+.lien{margin-left:10px}
+#aideCoupes{color:var(--gris);padding:0 0 12px;max-width:90ch}
+#pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;max-height:232px;overflow-y:auto;scrollbar-width:thin}
+#pads:empty{display:none}
+.pad{position:relative;height:106px;border-radius:14px;background:var(--voile);color:var(--encre);transition:background .1s}
+.pad:hover{background:var(--voile2)}
+.pad .jeu{position:absolute;inset:0;border-radius:14px;text-align:left}
+.pad .num{position:absolute;left:14px;top:9px;font-weight:800;font-size:38px;line-height:1;letter-spacing:-.05em}
+.pad canvas{position:absolute;left:66px;right:14px;top:12px;height:36px;width:calc(100% - 80px);pointer-events:none}
+.pad input{position:absolute;left:9px;bottom:27px;width:calc(100% - 18px);border:0;background:none;font-weight:700;font-size:16px;padding:2px 5px;border-radius:6px;text-overflow:ellipsis}
+.pad input::placeholder{color:inherit;opacity:.62}.pad input:hover{background:#0c142412}.pad input:focus{background:#fff;color:var(--encre);outline:0}
+.pad small{position:absolute;left:14px;bottom:9px;font-size:13px;opacity:.78;pointer-events:none}
+.pad .x{position:absolute;right:7px;bottom:7px;width:26px;height:26px;border-radius:8px;font-weight:700;opacity:0}.pad:hover .x,.pad .x:focus-visible{opacity:1}.pad .x:hover{background:#0c142420}
+.pad.choisie{box-shadow:inset 0 0 0 3px var(--bleu)}
+.pad.joue{background:var(--rouge);color:#fff;box-shadow:none}
+
+footer{display:flex;align-items:center;gap:12px;padding:12px 0 18px;min-width:0}
+#lire{width:62px;height:62px;border-radius:50%;background:var(--rouge);color:#fff;display:grid;place-items:center;flex:none;transition:transform .1s}#lire:active{transform:scale(.95)}#lire .i{width:30px;height:30px}
+#temps{font-weight:750;font-size:34px;letter-spacing:-.035em;line-height:1;margin-left:6px;min-width:3.1em}
+#selTexte{line-height:1.3;min-width:0}#selTexte b{display:block;font-weight:700}#selTexte span{color:var(--gris)}
+footer .f{margin-left:auto;display:flex;gap:10px;flex:none}
+#message{position:fixed;left:62%;top:20px;translate:-50% 0;background:var(--encre);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;max-width:min(640px,90vw);z-index:9}
+#message:empty{display:none}
+
+dialog{border:0;border-radius:22px;padding:28px;width:min(560px,94vw);color:var(--encre);margin:auto;box-shadow:0 30px 90px #0c142459}
+dialog::backdrop{background:#0c142470}
+dialog h3{font-weight:800;font-size:32px;letter-spacing:-.045em;line-height:1;margin-bottom:6px}
+dialog form>p{color:var(--gris);margin-bottom:20px}
+dialog label,.champ{display:block;margin-bottom:16px;font-weight:700}
+dialog select,dialog input[type=number]{display:block;width:100%;margin-top:6px;border:0;background:var(--voile);border-radius:11px;padding:12px 13px;font-weight:600}
+.pas{display:flex;align-items:center;gap:8px;margin-top:6px}.pas output{flex:1;text-align:center;font-weight:700;font-size:15.5px;white-space:nowrap;background:var(--voile);border-radius:11px;padding:10px 6px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+dialog .case{display:flex;gap:10px;align-items:flex-start;font-weight:600}.case input{width:20px;height:20px;accent-color:var(--bleu);margin:1px 0 0;flex:none}.case small{display:block;color:var(--gris);font-size:14px;font-weight:500}
+.choix{display:grid;gap:8px;margin-bottom:20px}
+.choix label{display:flex;align-items:center;gap:11px;margin:0;background:var(--voile);padding:12px 14px;border-radius:12px;cursor:pointer}.choix label:has(:checked){background:var(--choix);box-shadow:inset 0 0 0 2px var(--bleu)}
+.choix input[type=radio]{width:18px;height:18px;accent-color:var(--bleu);margin:0}.choix select,.choix input[type=number]{width:auto!important;margin:-6px 0 -6px auto!important;background:#fff!important;padding:7px 9px!important}.choix input[type=number]{width:72px!important}
+.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.actions .g{margin-right:auto}
+@media (max-width:1240px){#infos{display:none}#selTexte span{display:none}}
+@media (max-width:900px){#message{left:50%}body{grid-template-columns:1fr;grid-template-rows:auto auto auto;overflow:auto;height:auto}aside,main{grid-row:auto}aside{padding:16px}h1{font-size:28px;margin-bottom:14px}#liste{max-height:150px}#lecteur{padding:0 16px}header,footer,.titre{flex-wrap:wrap}#vues{margin:0;flex-wrap:wrap}footer .f{margin:0;flex-wrap:wrap}#table{--rang:118px}.piste input{display:none}.piste{min-height:70px}.modes{grid-template-columns:1fr}#accueil{padding:16px}.invite{left:22px;right:22px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<p id="perime" role="alert" hidden>L'app a été mise à jour. Ferme la fenêtre noire, puis relance « Lancer Mes Pistes » pour que tout marche.</p>
+<aside>
+  <h1>Mes<br>Pistes</h1>
+  <button id="nouveau"><svg class="i"><use href="#plus-i"/></svg>Ajouter un fichier</button>
+  <ul id="liste"></ul>
+</aside>
+<main>
+  <section id="accueil">
+    <label id="depot">
+      <input type="file" id="fichier" accept="audio/*,video/*,.mkv,.flac,.m4a,.ogg,.opus">
+      <canvas id="deco" aria-hidden="true"></canvas>
+      <span class="invite"><strong>Dépose une vidéo ou un son</strong><span>Clique pour choisir le fichier. Il reste sur ton PC.</span></span>
+    </label>
+    <p id="messageAccueil" role="status"></p>
+    <fieldset class="modes" aria-label="Que faire du fichier ?">
+      <label><input type="radio" name="moteur" value="audio" checked><b>Sortir l'audio</b><span>Quelques secondes. Tu découpes, puis tu sépares ce que tu veux.</span></label>
+      <label><input type="radio" name="moteur" value="couple"><b>Tout séparer</b><span>Voix, batterie, basse, guitare, piano et le reste. Le plus propre.</span></label>
+      <label><input type="radio" name="moteur" value="rapide"><b>Tout séparer, vite</b><span>4 pistes : voix, batterie, basse, autre. Moins précis.</span></label>
+    </fieldset>
+  </section>
+
+  <section id="attente" hidden>
+    <div id="pourcent" class="n" aria-hidden="true"></div>
+    <h2 id="attenteNom"></h2>
+    <progress id="progres" max="100" aria-label="Avancement"></progress>
+    <p id="attenteTexte" role="status"></p>
+    <div><button class="b" id="annuler">Annuler</button></div>
+  </section>
+
+  <section id="lecteur" hidden>
+    <header><h2 id="nom"></h2><p id="infos"></p><div id="vues" role="group" aria-label="Quoi écouter"></div><button class="b" id="nettoyer" hidden>Nettoyer la voix</button></header>
+    <div id="table">
+      <div class="regle"><div><button class="b" id="moins" aria-label="Dézoomer" title="Dézoomer">−</button><button class="b" id="plus" aria-label="Zoomer" title="Zoomer (Ctrl + molette)">+</button><button class="b" id="zoomSel" aria-label="Zoomer sur le passage" title="Zoomer sur le passage"><svg class="i"><use href="#cadre-i"/></svg></button><button class="b" id="zoomTout" aria-label="Tout voir" title="Tout voir"><svg class="i"><use href="#large-i"/></svg></button></div><canvas id="regle"></canvas></div>
+      <div id="pistes"></div>
+    </div>
+    <div id="coupes">
+      <div class="titre"><h3>Découpes</h3>
+        <button class="b s" id="couper" title="Touche C"><svg class="i"><use href="#ciseaux-i"/></svg>Couper ici</button>
+        <button class="b s" id="auto">Découper tout seul</button>
+        <button class="lien" id="defaire" title="Ctrl + Z" hidden>Annuler</button><button class="lien" id="viderCoupes" hidden>Tout effacer</button></div>
+      <p id="aideCoupes">Clique sur l'onde puis sur « Couper ici », ou glisse pour choisir un passage et garde-le. Chaque morceau devient un pad que tu joues avec les touches 1 à 9.</p>
+      <div id="pads"></div>
+    </div>
+    <footer>
+      <button id="lire" aria-label="Lire" title="Espace" disabled></button>
+      <button class="b r" id="stop" aria-label="Revenir au début" title="Revenir au début" disabled><svg class="i"><use href="#debut-i"/></svg></button>
+      <button class="b r" id="boucle" aria-label="Boucle" title="Boucle (touche B)" aria-pressed="false"><svg class="i"><use href="#boucle-i"/></svg></button>
+      <div id="temps" class="n">0:00.0</div>
+      <p id="selTexte" class="n"></p><button class="lien" id="selEffacer" hidden>Tout reprendre</button>
+      <div class="f"><button class="b" id="ajouter" hidden>Garder ce passage</button><button class="b" id="separer">Séparer</button><button class="b p" id="exporter"><svg class="i"><use href="#sortie-i"/></svg>Exporter</button></div>
+    </footer>
+  </section>
+</main>
+<p id="message" role="status"></p>
+
+<dialog id="dAuto" aria-labelledby="tAuto"><form method="dialog"><h3 id="tAuto">Découper tout seul</h3><p id="autoOu"></p>
+  <div class="choix">
+    <label><input type="radio" name="auto" value="mesures" checked>Au tempo, toutes les<select id="autoMesures" aria-label="Longueur"><option value="1">1 temps</option><option value="4" selected>1 mesure</option><option value="8">2 mesures</option><option value="16">4 mesures</option></select></label>
+    <label><input type="radio" name="auto" value="attaques">À chaque attaque (coup, note)</label>
+    <label id="autoVoix"><input type="radio" name="auto" value="phrases">À chaque phrase de la voix</label>
+    <label><input type="radio" name="auto" value="egales">En parts égales<input type="number" id="autoParts" min="2" max="64" value="8" aria-label="Nombre de parts"></label>
+  </div>
+  <div class="actions"><button class="b" value="">Fermer</button><button class="b p" value="ok">Découper</button></div></form></dialog>
+
+<dialog id="dVoix" aria-labelledby="tVoix"><form method="dialog"><h3 id="tVoix">Nettoyer la voix</h3><p>Pour un sample plus propre. Rien n'est perdu : décoche pour revenir à la voix d'origine.</p>
+  <label class="case"><input type="checkbox" id="vChoeurs"><span>Séparer les chœurs<small>La voix principale d'un côté, les autres voix de l'autre. Ne marche pas sur tous les morceaux : écoute le résultat.</small></span></label>
+  <label class="case"><input type="checkbox" id="vReverbe"><span>Enlever la réverbe<small>L'écho de la pièce ou du mixage part sur sa propre piste.</small></span></label>
+  <div class="actions"><button class="b" value="">Fermer</button><button class="b p" value="ok" id="vOk">Nettoyer</button></div></form></dialog>
+
+<dialog id="dExport" aria-labelledby="tExport"><form method="dialog"><h3 id="tExport">Exporter</h3><p id="exportOu"></p>
+  <label id="champQuoi">Son<select id="quoi"></select></label>
+  <div class="deux"><div class="champ">Hauteur<div class="pas"><button type="button" class="b r" data-h="-1" aria-label="Plus grave">−</button><output id="hauteur">0</output><button type="button" class="b r" data-h="1" aria-label="Plus aigu">+</button></div></div>
+  <div class="champ">Vitesse<div class="pas"><button type="button" class="b r" data-v="-5" aria-label="Plus lent">−</button><output id="vitesse">100 %</output><button type="button" class="b r" data-v="5" aria-label="Plus vite">+</button></div></div></div>
+  <label class="case"><input type="checkbox" id="maximum"><span>Monter le niveau au maximum<small>Sans saturer. Pratique pour un sample un peu faible.</small></span></label>
+  <div class="actions"><button type="button" class="b g" id="apercu">Écouter</button><button type="button" class="b" id="zip">Les découpes (.zip)</button><button type="button" class="b p" id="wav">Exporter en WAV</button></div>
+  <p id="messageExport" role="status" style="margin:14px 0 0"></p></form></dialog>
+<audio id="ecoute" hidden></audio>
+
+<svg hidden><defs>
+<symbol id="plus-i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="lire-i" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+<symbol id="pause-i" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></symbol>
+<symbol id="debut-i" viewBox="0 0 24 24"><path d="M5 5h2.4v14H5zM20 5v14L9 12z" fill="currentColor"/></symbol>
+<symbol id="boucle-i" viewBox="0 0 24 24"><path d="M17 2.5 20.5 6 17 9.5M20 6H8a5 5 0 0 0-5 5v1M7 21.5 3.5 18 7 14.5M4 18h12a5 5 0 0 0 5-5v-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ciseaux-i" viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 4 8.6 15.4M14.5 14.5 20 20M8.6 8.6 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="sortie-i" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="cadre-i" viewBox="0 0 24 24"><path d="M5 5v14M19 5v14M9 12h6M9 12l2-2M9 12l2 2M15 12l-2-2M15 12l-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="large-i" viewBox="0 0 24 24"><path d="M3 12h18M3 12l4-4M3 12l4 4M21 12l-4-4M21 12l-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="onde-i" viewBox="0 0 24 24"><path d="M5 10v4M10 6v12M15 8.5v7M20 11v2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</defs></svg>
+<script>
+"use strict";
+const VERSION = 5;
+const $ = id => document.getElementById(id);
+const el = (balise, classe, texte) => { const e = document.createElement(balise); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; };
+const icone = nom => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), u = document.createElementNS("http://www.w3.org/2000/svg", "use"); s.setAttribute("class", "i"); u.setAttribute("href", `#${nom}-i`); s.append(u); return s; };
+const api = async (url, options = {}) => {
+  const r = await fetch(url, {...options, headers: {"X-Mes-Pistes": "1", ...(options.headers || {})}});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erreur || "Erreur " + r.status);
+  return j;
+};
+const envoi = (action, corps = {}, id = projet.id) => api(`/api/projets/${id}/${action}`, {method: "POST", body: JSON.stringify(corps)});
+const temps = s => { const d = Math.floor(s * 10 + 1e-6); return Math.floor(d / 600) + ":" + ((d % 600) / 10).toFixed(1).padStart(4, "0"); };
+const court = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const secondes = s => (s < 10 ? s.toFixed(1).replace(".", ",") : Math.round(s)) + " s";
+const heure = t => { $("temps").textContent = temps(t); };
+const sansExt = n => n.replace(/\.[a-z0-9]{2,4}$/i, "");
+const ETATS = {attente: "En attente", conversion: "Lecture du fichier", separation: "Séparation", analyse: "Analyse", pret: "Prêt", erreur: "Échec", annule: "Annulé"};
+const ACTIFS = ["attente", "conversion", "separation", "analyse"];
+const VUES = [["Tout", null], ["Voix seule", ["vocals", "lead", "dry", "backing"]], ["Voix principale", ["lead", "dry"], "backing"], ["Instrumental", ["drums", "bass", "guitar", "piano", "other"]], ["Batterie + basse", ["drums", "bass"]]];
+const BLEU = "#1436ff", ENCRE = "#0c1424", ETEINT = "#c3cbe0", ROUGE = "#e0280c", CHOIX = "#e3e8ff", GRIS = "#53607c";
+
+let projet = null, ouverture = 0, minuteur = 0, minuteurListe = 0;
+let ctx = null, pistes = [], sources = [], sortie = null;
+let enLecture = false, position = 0, depart = 0, selection = null, boucle = false;
+let coupes = [], active = -1, vue = [0, 1], padJoue = -1, passe = [];
+let hauteur = 0, vitesse = 100;
+
+function montrer(id) { for (const s of ["accueil", "attente", "lecteur"]) $(s).hidden = s !== id; if (id === "accueil") decor(); }
+let effacement = 0;
+function dire(t, reste) { clearTimeout(effacement); $("message").textContent = t || ""; if (t && !reste) effacement = setTimeout(() => { $("message").textContent = ""; }, 3500); }
+const alerte = t => { if ($("accueil").hidden) dire(t); else $("messageAccueil").textContent = t; };
+
+/* ---- bibliothèque ---- */
+const sansImage = new Set(), vignettes = new Map();
+function vignette(p) {
+  const v = el("span", "vign"); v.append(icone("onde"));
+  if (sansImage.has(p.id) || ACTIFS.includes(p.etat)) return v;
+  let i = vignettes.get(p.id);
+  if (!i) { i = new Image(); i.alt = ""; i.src = `/image/${p.id}/${Math.max(0, (p.duree || 0) * .25).toFixed(1)}`; vignettes.set(p.id, i); }
+  if (i.complete && i.naturalWidth) v.replaceChildren(i);
+  else { i.onload = () => v.replaceChildren(i); i.onerror = () => sansImage.add(p.id); }
+  return v;
+}
+async function rafraichirListe() {
+  clearTimeout(minuteurListe);
+  const liste = await api("/api/projets");
+  $("liste").replaceChildren(...liste.map(p => {
+    const li = el("li", projet?.id === p.id ? "ici" : ""), b = el("button", "ouvrir"), t = el("span"), actif = ACTIFS.includes(p.etat);
+    t.style.minWidth = 0;
+    const n = p.pistes?.length || 0;
+    t.append(el("b", "", sansExt(p.nom)), el("small", "n", actif && p.etat === "separation" ? `Séparation, ${p.progres} %` : p.etat === "pret" ? `${court(p.duree)}, ${n > 1 ? n + " pistes" : "audio"}` : ETATS[p.etat]));
+    b.append(vignette(p), t); b.title = p.nom;
+    if (projet?.id === p.id) b.setAttribute("aria-current", "true");
+    if (p.etat === "separation") { const j = el("div", "jauge"), i = el("i"); i.style.width = p.progres + "%"; j.append(i); t.append(j); }
+    b.onclick = () => ouvrir(p.id).catch(e => alerte(e.message));
+    li.append(b);
+    if (!actif) {
+      const x = el("button", "oter", "×"); x.setAttribute("aria-label", "Supprimer " + p.nom);
+      x.onclick = async () => {
+        if (!x.classList.contains("sur")) { x.classList.add("sur"); x.textContent = "Supprimer ?"; x.onblur = () => { x.classList.remove("sur"); x.textContent = "×"; }; x.focus(); return; }
+        x.onblur = null;
+        try { await envoi("supprimer", {}, p.id); if (projet?.id === p.id) accueil(); else rafraichirListe(); }
+        catch (e) { alerte(e.message); rafraichirListe(); }
+      };
+      li.append(x);
+    }
+    return li;
+  }));
+  if (liste.some(p => ACTIFS.includes(p.etat))) minuteurListe = setTimeout(function encore() { if (document.querySelector(".oter.sur")) minuteurListe = setTimeout(encore, 2000); else rafraichirListe().catch(() => {}); }, 2000);
+}
+function accueil() { ++ouverture; clearTimeout(minuteur); arreter(); vider(); projet = null; montrer("accueil"); $("messageAccueil").textContent = ""; dire(""); rafraichirListe().catch(() => {}); }
+
+/* Un son qui se divise en six pistes : ce que fait l'app. */
+function decor() {
+  const pret = preparer($("deco")); if (!pret) return;
+  const [g, W, H] = pret, pas = 9, N = Math.ceil(W / pas), h0 = H * .56;
+  const bruit = i => .55 + .45 * Math.sin(i * 1.7) * Math.cos(i * .53);
+  const f = [i => Math.abs(Math.sin(i * .19)) * bruit(i), i => Math.exp(-(i % 8) * .42), i => .55 + .2 * Math.sin(i * .11), i => .4 * bruit(i * 1.3) + .2, i => Math.exp(-(i % 15) * .16) * .75, i => .28 + .16 * Math.sin(i * .23)];
+  for (let i = 0; i < N; i++) {
+    const u = Math.max(0, Math.min(1, (i / N - .3) / .3)), k = u * u * (3 - 2 * u), x = i * pas + 2;
+    const env = Math.min(1, (i + 2) / 10);
+    f.forEach((e, j) => {
+      const y = h0 * .5 + ((j + .5) / 6 - .5) * h0 * .96 * k, a = Math.max(2, e(i) * env * (k < 1 ? (1 - k) * h0 * .4 * (.6 + .4 * bruit(i)) + k * h0 * .068 : h0 * .068));
+      g.fillStyle = k < .5 ? BLEU : j ? ENCRE : BLEU; g.beginPath(); g.roundRect(x, y - a, 4.5, a * 2, 2.2); g.fill();
+    });
+  }
+}
+
+/* ---- envoi et suivi ---- */
+async function envoyer(f) {
+  if (!f) return;
+  const moteur = document.querySelector("[name=moteur]:checked").value;
+  $("messageAccueil").textContent = "Copie du fichier…";
+  try {
+    const p = await api("/api/projets?" + new URLSearchParams({nom: f.name, moteur}), {method: "POST", body: f});
+    $("messageAccueil").textContent = "";
+    await ouvrir(p.id);
+  } catch (e) { $("messageAccueil").textContent = e.message; }
+  $("fichier").value = "";
+}
+async function ouvrir(id) {
+  const n = ++ouverture;
+  clearTimeout(minuteur);
+  arreter(); vider(); dire("");
+  const p = await api("/api/projets/" + id);
+  if (n !== ouverture) return;
+  projet = p;
+  rafraichirListe().catch(() => {});
+  if (p.etat === "pret") return charger(n);
+  suivre(n);
+}
+function suivre(n) {
+  const p = projet, actif = ACTIFS.includes(p.etat);
+  montrer("attente");
+  $("attenteNom").textContent = sansExt(p.nom);
+  $("progres").hidden = !actif;
+  const chiffre = p.etat === "separation" && p.progres > 0;
+  $("pourcent").textContent = chiffre ? p.progres + " %" : "";
+  if (chiffre) $("progres").value = p.progres; else $("progres").removeAttribute("value");
+  $("annuler").hidden = !["attente", "conversion", "separation"].includes(p.etat);
+  const t = $("attenteTexte");
+  if (p.etat === "separation" && p.progres > 4) {
+    const fait = Date.now() / 1000 - p.debut, reste = fait * (100 - p.progres) / p.progres;
+    t.textContent = `${p.nettoie ? "Nettoyage de la voix" : "Séparation"} en cours. Encore ${reste < 90 ? Math.ceil(reste) + " s" : Math.ceil(reste / 60) + " min"} environ.`;
+  } else t.textContent = {attente: "En attente : un autre son est en cours.", conversion: "Lecture du fichier…", separation: "Chargement du modèle…",
+      analyse: "Recherche du tempo et de la tonalité…", annule: "Annulé.", erreur: (p.moteur === "audio" ? "L'extraction a échoué.\n" : "La séparation a échoué.\n") + (p.erreur || "")}[p.etat];
+  if (!actif) return;
+  minuteur = setTimeout(async () => {
+    try { const q = await api("/api/projets/" + p.id); if (n !== ouverture) return; projet = q; }
+    catch { if (n !== ouverture) return; t.textContent = "L'app ne répond plus. Vérifie que sa fenêtre noire est ouverte."; minuteur = setTimeout(() => suivre(n), 3000); return; }
+    if (projet.etat === "pret") { rafraichirListe().catch(() => {}); return charger(n); }
+    suivre(n);
+  }, 700);
+}
+
+/* ---- lecteur ---- */
+function vider() { $("lire").disabled = $("stop").disabled = true; pistes = []; coupes = []; passe = []; active = padJoue = -1; selection = null; position = 0; $("pistes").replaceChildren(); $("pads").replaceChildren(); if (ctx) { ctx.close(); ctx = null; } }
+
+async function charger(n) {
+  montrer("lecteur");
+  const p = projet, audio = p.pistes.length < 2;
+  $("nom").textContent = $("nom").title = sansExt(p.nom);
+  $("infos").textContent = [court(p.duree) + (p.repris >= .01 ? `, basse corrigée avec Demucs` : ""), [p.bpm && `environ ${p.bpm} BPM`, p.tonalite].filter(Boolean).join(", ")].filter(Boolean).join("\n");
+  heure(0); dire("Chargement du son…", true);
+  $("table").classList.toggle("seule", audio);
+  // Au-delà de 8 min, l'écoute est allégée pour la mémoire. L'export garde la qualité complète.
+  const c = ctx = new AudioContext({sampleRate: p.duree > 480 ? 22050 : 44100});
+  sortie = c.createDynamicsCompressor();
+  sortie.threshold.value = -1; sortie.knee.value = 0; sortie.ratio.value = 20; sortie.attack.value = .002; sortie.release.value = .1;
+  sortie.connect(c.destination);
+  vue = [0, p.duree]; coupes = (p.coupes || []).map(x => ({...x}));
+  pistes = p.pistes.map(x => ({...x, volume: 1, muet: false, solo: false, gain: c.createGain()}));
+  for (const x of pistes) { x.gain.connect(sortie); dessinerPiste(x); }
+  const la = pistes.filter(x => !x.vide).map(x => x.cle);
+  $("vues").replaceChildren(...(audio ? [] : VUES.filter(([, l, avec]) => (!l || l.some(k => la.includes(k))) && (!avec || la.includes(avec))).map(([nom, l]) => { const b = el("button", "", nom); b.onclick = () => ecouter(l); b.liste = l; return b; })));
+  $("quoi").replaceChildren(...(audio ? [new Option("L'audio", "source")] : [new Option("Ce que j'entends", "mix"), ...pistes.filter(x => !x.vide).map(x => new Option(x.nom, x.cle)), new Option("Audio d'origine", "source")]));
+  $("champQuoi").hidden = audio; $("nettoyer").hidden = !la.some(k => ["vocals", "lead", "dry"].includes(k));
+  majCoupes(); majSelection(); marquerVue();
+  try {
+    await Promise.all(pistes.map(async x => {
+      const r = await fetch(`/audio/${p.id}/${x.cle}`);
+      if (!r.ok) throw new Error("Piste introuvable : " + x.nom);
+      const buf = await c.decodeAudioData(await r.arrayBuffer());
+      if (n !== ouverture) return;
+      x.buffer = buf; x.pics = pics(buf); echelle = 1 / Math.max(.05, ...pistes.map(y => y.pics ? y.pics.reduce((m, v) => Math.max(m, v), 0) : 0)); redessiner();
+    }));
+    if (n !== ouverture) return;
+    dire(p.note_voix || ""); $("lire").disabled = $("stop").disabled = false;
+    dessinerPads();
+  } catch (e) { if (n === ouverture) dire(e.message, true); }
+}
+
+function dessinerPiste(x) {
+  const d = el("div", "piste" + (x.vide ? " vide" : "")), r = el("div"), l = el("div", "l");
+  for (const [champ, texte] of [["muet", "Muet"], ["solo", "Solo"]]) {
+    const b = el("button", "", texte);
+    b.dataset.c = champ; b.setAttribute("aria-label", `${texte} : ${x.nom}`);
+    b.onclick = () => { x[champ] = !x[champ]; volumes(); };
+    x["b_" + champ] = b; l.append(b);
+  }
+  const v = el("input"); v.type = "range"; v.min = 0; v.max = 1.5; v.step = .01; v.value = 1;
+  v.setAttribute("aria-label", "Volume : " + x.nom); v.title = "Volume (double-clic : remettre à 100 %)";
+  v.oninput = () => { x.volume = +v.value; v.style.setProperty("--v", v.value / 1.5 * 100 + "%"); volumes(); };
+  v.ondblclick = () => { v.value = 1; v.oninput(); };
+  l.append(v); r.append(el("div", "nomp", x.nom), l);
+  x.ligne = d; x.canvas = el("canvas"); souris(x.canvas);
+  d.append(r, x.canvas); $("pistes").append(d);
+}
+const audible = x => !x.muet && (!pistes.some(y => y.solo) || x.solo);
+function volumes() {
+  for (const x of pistes) {
+    x.gain.gain.setTargetAtTime(audible(x) ? x.volume : 0, ctx.currentTime, .01);
+    x.ligne.classList.toggle("muet", !audible(x));
+    for (const c of ["muet", "solo"]) x["b_" + c].setAttribute("aria-pressed", String(x[c]));
+  }
+  marquerVue(); redessiner(); dessinerPads();
+}
+function ecouter(l) {
+  const tout = l && pistes.filter(x => !x.vide).every(x => l.includes(x.cle));
+  for (const x of pistes) { x.muet = false; x.solo = !!l && !tout && l.includes(x.cle); }
+  volumes();
+}
+function marquerVue() {
+  const la = pistes.filter(x => !x.vide), entendu = la.filter(audible).map(x => x.cle).join();
+  for (const b of $("vues").children) b.setAttribute("aria-pressed", String(entendu === la.filter(x => !b.liste || b.liste.includes(x.cle)).map(x => x.cle).join()));
+}
+
+/* ---- formes d'onde ---- */
+const FINESSE = 500; // crêtes par seconde
+function pics(buf) {
+  const N = Math.ceil(buf.duration * FINESSE), out = new Float32Array(N), pas = buf.sampleRate / FINESSE, a = buf.getChannelData(0), b = buf.getChannelData(buf.numberOfChannels - 1);
+  for (let i = 0; i < N; i++) {
+    let m = 0; const fin = Math.min(buf.length, (i + 1) * pas | 0);
+    for (let j = i * pas | 0; j < fin; j += 2) m = Math.max(m, Math.abs(a[j]), Math.abs(b[j]));
+    out[i] = m;
+  }
+  return out;
+}
+function preparer(c) {
+  const dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+  if (!W || !H) return null;
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  return [g, W, H, dpr];
+}
+let echelle = 1;
+function onde(g, p, W, H, a, b, ech = echelle, pas = 4) {
+  g.beginPath();
+  // Les barres sont calées sur le temps, pas sur l'écran : elles ne tremblent pas quand la vue avance.
+  const dt = (b - a) / W * pas;
+  for (let n = Math.floor(a / dt); n * dt < b; n++) {
+    const de = Math.max(0, Math.floor(n * dt * FINESSE)), fin = Math.max(de + 1, Math.floor((n + 1) * dt * FINESSE));
+    let m = 0; for (let k = de; k < fin; k++) m = Math.max(m, p[k] || 0);
+    const h = Math.max(2, Math.min(1, m * ech) * (H - 8)); g.roundRect((n * dt - a) / dt * pas, (H - h) / 2, pas * .65, h, pas * .32);
+  }
+  g.fill();
+}
+const versX = (t, W) => (t - vue[0]) / (vue[1] - vue[0]) * W;
+function dessiner(x) {
+  const pret = preparer(x.canvas); if (!pret) return;
+  const [g, W, H, dpr] = pret, oui = audible(x) && !x.vide, cle = [W, H, dpr, vue, echelle, oui, !!x.pics].join();
+  if (x.pics && x.cle_ !== cle) { // l'onde ne change qu'au zoom : on la garde de côté, en deux couleurs
+    x.fonds = [oui ? ENCRE : ETEINT, oui ? BLEU : ETEINT].map(c => { const o = document.createElement("canvas"); o.width = W * dpr; o.height = H * dpr; const q = o.getContext("2d"); q.scale(dpr, dpr); q.fillStyle = c; onde(q, x.pics, W, H, ...vue); return o; });
+    x.cle_ = cle;
+  }
+  if (selection) { const a = versX(selection[0], W), b = versX(selection[1], W); g.fillStyle = CHOIX; g.fillRect(a, 0, Math.max(1, b - a), H); }
+  g.fillStyle = "#aab5d4";
+  for (const c of coupes) for (const t of [c.a, c.b]) { const a = versX(t, W); if (a > 0 && a < W) g.fillRect(a, 0, 1, H); }
+  const tete = Math.max(0, Math.min(W, versX(maintenant(), W)));
+  if (x.fonds) x.fonds.forEach((f, i) => { const [a, l] = i ? [0, tete] : [tete, W - tete]; if (l > 0) g.drawImage(f, a * dpr, 0, l * dpr, f.height, a, 0, l, H); });
+  if (selection) { g.fillStyle = BLEU; for (const t of selection) g.fillRect(versX(t, W) - 1, 0, 2, H); }
+  const v = versX(maintenant(), W); if (v >= 0 && v <= W) { g.fillStyle = ROUGE; g.fillRect(Math.min(v, W - 3), 0, 3, H); }
+}
+function dessinerRegle() {
+  const pret = preparer($("regle")); if (!pret || !projet) return;
+  const [g, W, H] = pret, long = vue[1] - vue[0], pas = [.1, .25, .5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find(x => x / long * W > 80) || 1200;
+  g.font = "600 13px Bricolage,sans-serif"; g.textBaseline = "top"; g.fillStyle = GRIS;
+  for (let t = Math.ceil(vue[0] / pas) * pas; t < vue[1]; t += pas) { const a = versX(t, W); g.fillRect(a, 3, 1, 12); g.fillText(pas < 1 ? temps(t) : Math.floor(t / 60) + ":" + String(Math.round(t % 60)).padStart(2, "0"), a + 5, 2); }
+  coupes.forEach((c, i) => {
+    const a = versX(c.a, W), b = versX(c.b, W); if (b < 0 || a > W) return;
+    g.fillStyle = i === padJoue ? ROUGE : i === active ? BLEU : "#d3dbf2"; g.beginPath(); g.roundRect(a + 1, 23, Math.max(2, b - a - 2), 18, 5); g.strokeStyle = "#fff"; g.lineWidth = 4; g.stroke(); g.fill();
+    if (b - a > 20) { g.fillStyle = i === active || i === padJoue ? "#fff" : ENCRE; g.fillText(i + 1, Math.max(a, 0) + 7, 25.5); }
+  });
+  const v = versX(maintenant(), W); if (v >= 0 && v <= W) { g.fillStyle = ROUGE; g.fillRect(Math.min(v, W - 3), 20, 3, H); }
+}
+function dessinerPads() {
+  const x = pistes.filter(y => y.pics && !y.vide && audible(y)); if (!x.length) return;
+  document.querySelectorAll(".pad canvas").forEach((c, i) => {
+    const pret = preparer(c); if (!pret || !coupes[i]) return;
+    const {a, b} = coupes[i], p = x.length > 1 ? {get: k => Math.max(...x.map(y => y.pics[k] || 0))} : {get: k => x[0].pics[k] || 0};
+    const N = Math.floor(pret[1] / 4), v = Array.from({length: N}, (_, n) => { let m = 0; const de = Math.floor((a + (b - a) * n / N) * FINESSE), fin = Math.max(de + 1, (a + (b - a) * (n + 1) / N) * FINESSE), saut = Math.max(1, (fin - de) / 40 | 0); for (let k = de; k < fin; k += saut) m = Math.max(m, p.get(k)); return m; }), m = Math.max(.02, ...v);
+    pret[0].fillStyle = getComputedStyle(c.parentNode).color; pret[0].beginPath();
+    v.forEach((y, n) => { const h = Math.max(2, y / m * pret[2]); pret[0].roundRect(n * 4, (pret[2] - h) / 2, 2.6, h, 1.3); }); pret[0].fill();
+  });
+}
+const redessiner = () => { pistes.forEach(dessiner); dessinerRegle(); };
+
+/* ---- zoom et souris ---- */
+function voir(a, b) {
+  const d = projet.duree, l = Math.min(d, Math.max(.3, b - a));
+  a = Math.max(0, Math.min(d - l, a)); vue = [a, a + l]; redessiner();
+}
+function zoomer(f, ancre) { const t = ancre ?? (maintenant() >= vue[0] && maintenant() <= vue[1] ? maintenant() : (vue[0] + vue[1]) / 2), l = (vue[1] - vue[0]) * f, r = (t - vue[0]) / (vue[1] - vue[0]); voir(t - l * r, t - l * r + l); }
+function souris(c) {
+  let debut = null;
+  const x = e => e.clientX - c.getBoundingClientRect().left;
+  const t = e => Math.max(0, Math.min(projet.duree, vue[0] + x(e) / c.clientWidth * (vue[1] - vue[0])));
+  const bord = e => selection ? selection.findIndex(s => Math.abs(versX(s, c.clientWidth) - x(e)) < 7) : -1;
+  c.onpointerdown = e => {
+    if (e.button || !projet) return; c.setPointerCapture(e.pointerId);
+    const b = bord(e); debut = {x: e.clientX, t: b < 0 ? t(e) : selection[1 - b], bord: b >= 0};
+  };
+  c.onpointermove = e => {
+    if (!debut) { c.style.cursor = bord(e) < 0 ? "" : "ew-resize"; return; }
+    if (debut.bouge || Math.abs(e.clientX - debut.x) > 4) {
+      if (!debut.bouge && !debut.bord) active = -1;
+      debut.bouge = true; selection = [debut.t, t(e)].sort((a, b) => a - b); majSelection();
+    }
+  };
+  c.onpointerup = e => {
+    if (!debut) return;
+    const d = debut; debut = null;
+    if (d.bouge) {
+      if (active >= 0 && selection[1] - selection[0] > .02) { retenir(); [coupes[active].a, coupes[active].b] = selection; garder(); }
+      return allerA(selection[0]);
+    }
+    if (d.bord) return;
+    if (selection && (d.t < selection[0] || d.t > selection[1])) { selection = null; active = -1; majSelection(); marquer(); }
+    allerA(d.t);
+  };
+  c.onpointercancel = () => { debut = null; };
+  c.addEventListener("wheel", e => {
+    if (!projet) return;
+    const l = vue[1] - vue[0];
+    if (e.ctrlKey || e.altKey) { e.preventDefault(); zoomer(Math.exp(e.deltaY * .002), t(e)); }
+    else if ((e.deltaX || e.shiftKey) && l < projet.duree) { e.preventDefault(); const p = (e.deltaX || e.deltaY) / c.clientWidth * l; voir(vue[0] + p, vue[1] + p); }
+  }, {passive: false});
+}
+
+/* ---- lecture ---- */
+const bornes = () => selection && selection[1] - selection[0] > .02 ? selection : [0, projet?.duree || 0];
+function maintenant() {
+  if (!enLecture) return position;
+  const [a, b] = bornes(), t = position + Math.max(0, ctx.currentTime - depart);
+  return boucle && t >= b ? a + (t - a) % (b - a) : Math.min(t, b);
+}
+function boutonLire(pause) { $("lire").replaceChildren(icone(pause ? "pause" : "lire")); $("lire").setAttribute("aria-label", pause ? "Pause" : "Lire"); }
+async function lire() {
+  if (!pistes.length || pistes.some(x => !x.buffer)) return;
+  $("ecoute").pause();
+  await ctx.resume();
+  arreterSources();
+  const [a, b] = bornes();
+  if (position < a || position >= b - .02) position = a;
+  depart = ctx.currentTime + .02;
+  sources = pistes.map(x => {
+    const s = ctx.createBufferSource(); s.buffer = x.buffer; s.connect(x.gain);
+    if (boucle) { s.loop = true; s.loopStart = a; s.loopEnd = b; s.start(depart, position); }
+    else s.start(depart, position, b - position);
+    return s;
+  });
+  enLecture = true; boutonLire(true);
+  volumes(); requestAnimationFrame(image);
+}
+function arreterSources() { for (const s of sources) { try { s.stop(); } catch {} s.disconnect(); } sources = []; }
+function arreter() { if (enLecture) position = maintenant(); enLecture = false; arreterSources(); boutonLire(false); if (padJoue >= 0) { padJoue = -1; marquer(); } }
+function allerA(t) { const l = enLecture; arreter(); position = t; if (l) lire(); else { redessiner(); heure(t); } }
+function image() {
+  if (!enLecture) return;
+  const t = maintenant();
+  if (!boucle && t >= bornes()[1] - .001) { arreter(); position = bornes()[0]; }
+  else { const l = vue[1] - vue[0]; if (l < projet.duree && (t > vue[1] || t < vue[0])) voir(t - l * .05, t + l * .95); } // la vue suit la lecture
+  heure(maintenant()); redessiner();
+  if (enLecture) requestAnimationFrame(image);
+}
+function majSelection() {
+  const s = selection, l = [];
+  if (s) l.push(el("b", "", active >= 0 ? nomDe(active) : "Passage choisi"), el("span", "", `${temps(s[0])} à ${temps(s[1])}, ${secondes(s[1] - s[0])}`));
+  $("selTexte").replaceChildren(...l);
+  $("selEffacer").hidden = !s; $("ajouter").hidden = !s || active >= 0; $("zoomSel").disabled = !s;
+  $("separer").textContent = s ? "Séparer ce passage" : "Séparer tout le son";
+  $("separer").hidden = pistes.length > 1 && !s;
+  redessiner();
+}
+
+/* ---- découpes ---- */
+let file = Promise.resolve();
+const copie = () => coupes.map(c => ({...c}));
+function retenir() { passe.push(copie()); if (passe.length > 60) passe.shift(); }
+function defaire() { if (!passe.length) return; arreter(); coupes = passe.pop(); active = -1; selection = null; garder(); majSelection(); dire("Dernière découpe annulée."); }
+function garder() {
+  const id = projet.id, liste = copie();
+  majCoupes();
+  file = file.then(() => envoi("coupes", {coupes: liste}, id)).catch(e => alerte("Découpes non enregistrées : " + e.message));
+}
+const nomDe = i => coupes[i].nom || "Découpe " + (i + 1);
+function ajouter(a, b, nom) { const c = {a, b, nom: nom || ""}; coupes.push(c); coupes.sort((x, y) => x.a - y.a || x.b - y.b); active = coupes.indexOf(c); }
+function couper() {
+  const t = maintenant(), d = projet.duree;
+  if (t < .02 || t > d - .02) return alerte("Clique d'abord sur l'onde, à l'endroit où tu veux couper.");
+  if (coupes.some(c => Math.abs(t - c.a) <= .02 || Math.abs(t - c.b) <= .02)) return alerte("Il y a déjà une coupe ici.");
+  const joue = enLecture;
+  arreter(); retenir(); selection = null;
+  const i = coupes.findIndex(c => t > c.a && t < c.b);
+  if (i >= 0) { const fin = coupes[i].b; coupes[i].b = t; ajouter(t, fin); }
+  else { const avant = Math.max(0, ...coupes.filter(c => c.b <= t).map(c => c.b)), apres = Math.min(d, ...coupes.filter(c => c.a >= t).map(c => c.a)); ajouter(avant, t); ajouter(t, apres); }
+  active = -1; position = t; garder(); majSelection(); if (joue) lire(); // on peut couper en écoutant
+}
+function choisir(i) { active = i; selection = [coupes[i].a, coupes[i].b]; const [a, b] = selection; if (a < vue[0] || b > vue[1]) voir(a - (b - a) * .15, b + (b - a) * .15); majSelection(); }
+function jouer(i) {
+  if (!coupes[i] || pistes.some(x => !x.buffer)) return;
+  arreter(); choisir(i); position = coupes[i].a; padJoue = i; marquer(); lire();
+}
+function marquer() {
+  [...$("pads").children].forEach((c, i) => { c.classList.toggle("choisie", i === active); c.classList.toggle("joue", i === padJoue); });
+  dessinerPads();
+}
+function majCoupes() {
+  const vide = !coupes.length;
+  $("aideCoupes").hidden = !vide; $("viderCoupes").hidden = vide; $("defaire").hidden = !passe.length;
+  $("pads").replaceChildren(...coupes.map((c, i) => {
+    const d = el("div", "pad"), p = el("button", "jeu"), n = el("input"), x = el("button", "x", "×");
+    p.setAttribute("aria-label", "Jouer " + nomDe(i));
+    p.onclick = () => padJoue === i ? arreter() : jouer(i);
+    n.value = c.nom; n.placeholder = "Sans nom"; n.maxLength = 60; n.setAttribute("aria-label", "Nom de la découpe " + (i + 1));
+    n.onchange = () => { retenir(); c.nom = n.value.trim(); garder(); majSelection(); };
+    n.onkeydown = e => { if (e.key === "Enter") n.blur(); };
+    x.setAttribute("aria-label", "Retirer " + nomDe(i)); x.title = "Retirer";
+    x.onclick = () => { arreter(); retenir(); coupes.splice(i, 1); active = -1; selection = null; garder(); majSelection(); };
+    d.append(p, el("span", "num n", i + 1), el("canvas"), n, el("small", "n", `${court(c.a)}, ${secondes(c.b - c.a)}`), x);
+    return d;
+  }));
+  marquer();
+}
+async function decouperSeul(mode) {
+  const [de, a] = bornes(), dans = t => t > de + .03 && t < a - .03;
+  let morceaux;
+  if (mode === "phrases") morceaux = projet.phrases.filter(([x, y]) => y > de && x < a).map(([x, y]) => [Math.max(x, de), Math.min(y, a)]);
+  else {
+    let points;
+    if (mode === "egales") { const n = Math.max(2, Math.min(64, Math.round(+$("autoParts").value) || 8)); points = Array.from({length: n - 1}, (_, i) => de + (a - de) * (i + 1) / n); }
+    else {
+      dire("Recherche des temps et des attaques…", true);
+      const r = await api(`/api/projets/${projet.id}/reperes`);
+      if (mode === "attaques") points = r.attaques.filter(dans);
+      else { const t = r.temps.filter(x => x >= de - .03 && x < a); points = t.filter((_, i) => i % +$("autoMesures").value === 0).filter(dans); }
+    }
+    const l = [de, ...points, a]; morceaux = l.slice(1).map((b, i) => [l[i], b]);
+    if (mode !== "egales") morceaux = morceaux.filter(([x, y]) => y - x > .05);
+  }
+  if (morceaux.length < 2) return dire("Rien trouvé à découper ici. Essaie en parts égales.");
+  const trop = morceaux.length > 99; if (trop) morceaux.length = 99;
+  arreter(); retenir();
+  coupes = coupes.filter(c => c.b <= de + .001 || c.a >= a - .001); // remplace les découpes de cet endroit
+  if (coupes.length + morceaux.length > 99) morceaux.length = Math.max(0, 99 - coupes.length);
+  for (const [x, y] of morceaux) ajouter(x, y);
+  active = -1; selection = null; if (mode === "phrases") ecouter(["vocals"]);
+  garder(); majSelection();
+  dire(`${morceaux.length} morceaux${trop ? " (les 99 premiers)" : ""}. Joue-les avec les touches 1 à 9.`);
+}
+
+/* ---- sorties ---- */
+function aExporter() {
+  const q = $("quoi").value;
+  return q === "mix" ? pistes.filter(x => audible(x) && x.volume > 0 && !x.vide).map(x => ({cle: x.cle, volume: x.volume})) : [{cle: q, volume: 1}];
+}
+function majExport() { $("hauteur").textContent = (hauteur > 0 ? "+" : hauteur < 0 ? "−" : "") + Math.abs(hauteur) + (Math.abs(hauteur) > 1 ? " demi-tons" : " demi-ton"); $("vitesse").textContent = vitesse + " %" + (projet?.bpm ? ` (${Math.round(projet.bpm * vitesse / 100)} BPM)` : ""); }
+async function rendre(action, corps, bouton, occupe) {
+  const avant = bouton.textContent; bouton.disabled = true; bouton.textContent = occupe; $("messageExport").textContent = "";
+  try {
+    await file;
+    return await envoi(action, {pistes: aExporter(), reglages: {hauteur, vitesse: vitesse / 100, maximum: $("maximum").checked}, ...corps});
+  } catch (e) { $("messageExport").textContent = e.message; }
+  finally { bouton.disabled = false; bouton.textContent = avant; }
+}
+const ici = () => ({debut: selection?.[0], fin: selection?.[1], nom: active >= 0 ? nomDe(active) : undefined});
+function prendre(r) { if (!r) return; const a = el("a"); a.href = r.url; a.download = r.nom; document.body.append(a); a.click(); a.remove(); $("dExport").close(); dire("Exporté dans tes téléchargements : " + r.nom); }
+$("exporter").onclick = () => {
+  arreter(); redessiner(); majExport(); $("messageExport").textContent = "";
+  $("exportOu").textContent = selection ? `${active >= 0 ? nomDe(active) : "Passage choisi"}, ${secondes(selection[1] - selection[0])}` : `Tout le son, ${court(projet.duree)}`;
+  $("zip").hidden = !coupes.length; $("dExport").showModal();
+};
+for (const b of document.querySelectorAll("[data-h]")) b.onclick = () => { hauteur = Math.max(-12, Math.min(12, hauteur + +b.dataset.h)); majExport(); };
+for (const b of document.querySelectorAll("[data-v]")) b.onclick = () => { vitesse = Math.max(50, Math.min(200, vitesse + +b.dataset.v)); majExport(); };
+$("wav").onclick = async e => prendre(await rendre("export", ici(), e.target, "Export…"));
+$("zip").onclick = async e => prendre(await rendre("export-decoupes", {}, e.target, "Export…"));
+$("apercu").onclick = async e => {
+  const s = $("ecoute"); if (!s.paused) return s.pause();
+  const r = await rendre("export", {...ici(), apercu: true}, e.target, "Calcul…");
+  if (r && $("dExport").open) { s.src = r.url + "?" + Date.now(); s.play().catch(x => { $("messageExport").textContent = x.message; }); }
+};
+$("ecoute").onplay = () => { $("apercu").textContent = "Arrêter"; };
+$("ecoute").onpause = $("ecoute").onended = () => { $("apercu").textContent = "Écouter"; };
+$("dExport").onclose = () => $("ecoute").pause();
+$("separer").onclick = async e => {
+  e.target.disabled = true;
+  try {
+    const p = await envoi("separer", {moteur: "couple", ...ici(), nom: active >= 0 ? nomDe(active) : selection ? temps(selection[0]).replace(":", "m") + "s" : ""});
+    dire(`Séparation lancée : ${sansExt(p.nom)}. Suis-la à gauche, tu peux continuer à découper.`);
+    rafraichirListe().catch(() => {});
+  } catch (x) { dire(x.message); }
+  e.target.disabled = false;
+};
+
+/* ---- nettoyage de la voix ---- */
+const reglageVoix = () => ({choeurs: $("vChoeurs").checked, reverbe: $("vReverbe").checked});
+function majVoix() {
+  const a = {choeurs: false, reverbe: false, ...projet.nettoyage}, v = reglageVoix();
+  $("vOk").disabled = a.choeurs === v.choeurs && a.reverbe === v.reverbe;
+  $("vOk").textContent = v.choeurs || v.reverbe ? "Nettoyer" : a.choeurs || a.reverbe ? "Voix d'origine" : "Nettoyer";
+}
+$("nettoyer").onclick = () => {
+  $("vChoeurs").checked = !!projet.nettoyage?.choeurs; $("vReverbe").checked = !!projet.nettoyage?.reverbe; majVoix();
+  $("dVoix").returnValue = ""; $("dVoix").showModal();
+};
+$("vChoeurs").onchange = $("vReverbe").onchange = majVoix;
+$("dVoix").onclose = async () => {
+  if ($("dVoix").returnValue !== "ok") return;
+  const id = projet.id;
+  try { await envoi("nettoyer", reglageVoix(), id); if (projet?.id === id) await ouvrir(id); } catch (e) { dire(e.message); }
+};
+
+/* ---- commandes ---- */
+$("nouveau").onclick = accueil;
+$("fichier").onchange = e => envoyer(e.target.files[0]);
+$("annuler").onclick = () => envoi("annuler").catch(e => { $("attenteTexte").textContent = e.message; });
+$("lire").onclick = () => { if (enLecture) { arreter(); redessiner(); } else lire(); };
+$("stop").onclick = () => allerA(bornes()[0]);
+$("boucle").onclick = () => { const l = enLecture; arreter(); boucle = !boucle; $("boucle").setAttribute("aria-pressed", String(boucle)); if (l) lire(); };
+$("selEffacer").onclick = () => { const l = enLecture; arreter(); selection = null; active = -1; majSelection(); marquer(); if (l) lire(); };
+$("ajouter").onclick = () => { retenir(); ajouter(...selection); garder(); majSelection(); };
+$("couper").onclick = couper; $("defaire").onclick = defaire;
+$("viderCoupes").onclick = () => { arreter(); retenir(); coupes = []; active = -1; selection = null; garder(); majSelection(); dire("Découpes effacées. « Annuler » les fait revenir."); };
+$("auto").onclick = () => {
+  const voix = projet.phrases?.length; $("autoVoix").hidden = !voix;
+  if (!voix && document.querySelector("[name=auto]:checked").value === "phrases") document.querySelector("[name=auto]").checked = true;
+  $("autoOu").textContent = selection ? `Dans le passage choisi (${secondes(selection[1] - selection[0])}).` : "Dans tout le son. Choisis d'abord un passage pour ne découper que lui.";
+  $("dAuto").returnValue = ""; $("dAuto").showModal();
+};
+for (const c of ["autoMesures", "autoParts"]) $(c).onfocus = e => { e.target.closest("label").querySelector("[type=radio]").checked = true; };
+$("dAuto").onclose = () => { if ($("dAuto").returnValue === "ok") decouperSeul(document.querySelector("[name=auto]:checked").value).catch(e => dire(e.message)); };
+for (const d of document.querySelectorAll("dialog")) d.onclick = e => { if (e.target === d) d.close(""); };
+$("plus").onclick = () => zoomer(.5); $("moins").onclick = () => zoomer(2);
+$("zoomTout").onclick = () => voir(0, projet.duree);
+$("zoomSel").onclick = () => { const [a, b] = selection, m = (b - a) * .08; voir(a - m, b + m); };
+souris($("regle"));
+for (const t of ["dragover", "dragleave", "drop"]) addEventListener(t, e => {
+  e.preventDefault();
+  $("depot").classList.toggle("survol", t === "dragover");
+  if (t === "drop" && e.dataTransfer.files[0]) { if ($("accueil").hidden) accueil(); envoyer(e.dataTransfer.files[0]); }
+});
+addEventListener("keydown", e => {
+  if ($("lecteur").hidden || document.querySelector("dialog[open]") || e.altKey || e.target.closest("select,input:not([type=range])")) return;
+  if (e.ctrlKey || e.metaKey) { if (e.key.toLowerCase() === "z") { e.preventDefault(); defaire(); } return; }
+  const chiffre = /^(Digit|Numpad)([1-9])$/.exec(e.code);
+  if (chiffre) { e.preventDefault(); if (!e.repeat) jouer(chiffre[2] - 1); return; }
+  if (e.key.toLowerCase() === "c" && !e.repeat) return couper();
+  if (e.key.toLowerCase() === "b" && !e.repeat) return $("boucle").click();
+  if (e.code !== "Space") return;
+  e.preventDefault(); if (!e.repeat && !$("lire").disabled) $("lire").click();
+});
+addEventListener("keyup", e => { if (e.code === "Space" && !$("lecteur").hidden && e.target.closest("button") && !document.querySelector("dialog[open]")) e.preventDefault(); });
+new ResizeObserver(() => { if (!$("lecteur").hidden) { redessiner(); dessinerPads(); } else if (!$("accueil").hidden) decor(); }).observe(document.querySelector("main"));
+new ResizeObserver(() => redessiner()).observe($("pistes"));
+document.fonts?.ready.then(redessiner);
+boutonLire(false); decor();
+api("/api/etat").then(e => { $("perime").hidden = e.version === VERSION; }, () => { $("perime").hidden = false; });
+rafraichirListe().catch(() => {});
+</script>
+</body>
+</html>
